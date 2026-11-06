@@ -10,7 +10,10 @@ O que dá para testar:
 
 - **Início**: anúncios com busca e filtro por categoria; toque num anúncio para ver detalhes.
 - **Para Você**: feed vertical de vídeos de anúncios, com curtir, compartilhar, chat e botão "Ver anúncio".
-- **Vender (+)**: cadastro de venda própria com fotos, nome, preço, categoria, condição, cidade e descrição. Pode gerar um vídeo no Para Você.
+- **Minha loja** (botão central): cadastro da loja em 3 etapas (dados, endereço e plano Grátis ou ZavelloPro). Com a loja criada:
+  - **Estoque**: adicionar produtos (fotos, nome, preço, unidades, SKU, categoria, condição, descrição) e ajustar as unidades com − / +. Mostra "Baixo" com 3 unidades ou menos e "Esgotado" com zero. Pagamentos aprovados no Painel descontam 1 unidade do produto.
+  - **Promoções**: desconto em % para todos ou alguns produtos, com data de início e fim. Podem ser pausadas ou excluídas. O preço com desconto aparece na vitrine e no anúncio.
+  - **Loja**: editar dados e endereço, e o cartão do plano de assinatura.
 - **Grupos**: entrar e criar comunidades, publicar e divulgar seus anúncios com card clicável.
 - **Chat**: mensagens privadas com clientes, vinculadas ao anúncio (as respostas dos clientes são simuladas).
 - **Perfil**: vídeos e vendas da loja, postar vídeo do aparelho, editar perfil. No perfil pessoal fica o cartão **Painel de vendas** (saldo disponível e a receber), que abre o painel do gateway: vendas em 30 dias, ticket médio, receita dos últimos 7 dias, formas de pagamento e lista de transações.
@@ -19,7 +22,7 @@ O app começa vazio, sem anúncios de exemplo. Tudo o que você cria fica salvo 
 
 ## ZavelloPro (assinatura)
 
-No perfil pessoal há o anúncio do plano **ZavelloPro** (R$ 330,00/mês), que abre a página do plano com os benefícios:
+O plano **ZavelloPro** aparece na criação da loja (etapa Plano), na aba Loja de Minha loja e no perfil pessoal (R$ 330,00/mês). A página do plano mostra os benefícios:
 
 - Gateway com menos taxas
 - Estoque logístico
