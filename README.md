@@ -13,6 +13,29 @@ O que dá para testar:
 - **Vender (+)**: cadastro de venda própria com fotos, nome, preço, categoria, condição, cidade e descrição. Pode gerar um vídeo no Para Você.
 - **Grupos**: entrar e criar comunidades, publicar e divulgar seus anúncios com card clicável.
 - **Chat**: mensagens privadas com clientes, vinculadas ao anúncio (as respostas dos clientes são simuladas).
-- **Perfil**: vídeos e vendas da loja, postar vídeo do aparelho, editar perfil, seguir outras lojas.
+- **Painel**: saldo disponível, valores a receber, vendas em 30 dias, ticket médio, receita dos últimos 7 dias, formas de pagamento e lista de transações. Fica pronto para receber os dados do gateway.
+- **Perfil**: vídeos e vendas da loja, postar vídeo do aparelho, editar perfil.
 
-Os dados de exemplo são fictícios. Tudo o que você cria fica salvo apenas no navegador (localStorage). Em "Perfil" há um botão para restaurar os exemplos.
+O app começa vazio, sem anúncios de exemplo. Tudo o que você cria fica salvo apenas no navegador (localStorage). Em "Perfil" há um botão para apagar seus dados.
+
+## Integração com o gateway de pagamento
+
+Enquanto não há backend, o Painel lê os pagamentos por uma função global:
+
+```js
+window.zavelloGateway.registrarPagamento({
+  id: 'pay_123',            // id do gateway (repetir o id atualiza o pagamento)
+  valor: 199.90,            // valor bruto em reais
+  taxa: 1.98,               // taxa cobrada pelo gateway
+  status: 'aprovado',       // aprovado | pendente | recusado | estornado
+  metodo: 'Pix',            // Pix | Cartão | Boleto
+  comprador: 'Nome do cliente',
+  produtoId: 'p...',        // opcional: id do anúncio vendido
+  descricao: 'Pedido #123', // usado quando não há produtoId
+  data: '2026-11-06T14:30:00-03:00'
+});
+window.zavelloGateway.conectado(true);   // muda o status para "Gateway conectado"
+window.zavelloGateway.listarPagamentos();
+```
+
+O botão "Pagamento de teste" gera pagamentos marcados como teste, que podem ser apagados pelo próprio Painel. As taxas desses testes ficam na constante `TEST_FEES`.
