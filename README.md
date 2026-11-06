@@ -17,6 +17,20 @@ O que dá para testar:
 
 O app começa vazio, sem anúncios de exemplo. Tudo o que você cria fica salvo apenas no navegador (localStorage). Em "Perfil" há um botão para apagar seus dados.
 
+## ZavelloPro (assinatura)
+
+No perfil pessoal há o anúncio do plano **ZavelloPro** (R$ 330,00/mês), que abre a página do plano com os benefícios:
+
+- Gateway com menos taxas
+- Estoque logístico
+- Atendimentos práticos
+- Anúncios impulsionados
+- Verificação oficial
+
+Nome, preço, período e benefícios ficam no objeto `PRO_PLAN`, no início do script, para serem ajustados facilmente.
+
+Como o gateway ainda não está ligado, o botão "Assinar" ativa o plano em **modo de teste**, sem cobrança. Com o plano ativo, a loja ganha selo de verificação, os anúncios aparecem primeiro no Início e no Para Você (marcados como "Impulsionado"), e os pagamentos de teste usam taxas menores (`TEST_FEES_PRO`).
+
 ## Integração com o gateway de pagamento
 
 Enquanto não há backend, o Painel lê os pagamentos por uma função global:
@@ -36,6 +50,7 @@ window.zavelloGateway.registrarPagamento({
 window.zavelloGateway.conectado(true);   // muda o status para "Gateway conectado"
 // O painel também abre direto pelo endereço com #painel
 window.zavelloGateway.listarPagamentos();
+window.zavelloGateway.assinatura(true);  // gateway confirmou a assinatura ZavelloPro (false cancela)
 ```
 
 O botão "Pagamento de teste" gera pagamentos marcados como teste, que podem ser apagados pelo próprio Painel. As taxas desses testes ficam na constante `TEST_FEES`.

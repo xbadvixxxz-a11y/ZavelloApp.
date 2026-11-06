@@ -222,6 +222,23 @@ form.f{display:flex;flex-direction:column;gap:14px}
 .w-go{display:flex;align-items:center;gap:4px;color:var(--chrome-ink);font-weight:600}
 .w-go svg.i{width:16px;height:16px}
 svg.flip{transform:scaleX(-1)}
+.vb{display:inline-flex;vertical-align:-3px;margin-left:5px;color:var(--ink)}
+.vb svg.i{width:18px;height:18px}
+.fy-info .vb{color:#fff}
+.pro-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.pro-mark{flex:none;width:44px;height:44px;border-radius:12px;background:var(--chrome);color:var(--chrome-ink);display:grid;place-items:center;font-family:var(--f-brand);font-size:11px;letter-spacing:.06em}
+.pro-go{flex:none;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pro-go small{font-weight:400;color:var(--muted);font-size:12px}
+.pro-hero{background:radial-gradient(120% 140% at 100% 0%,#4A4B51 0%,transparent 55%),var(--chrome);color:var(--chrome-ink);border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;gap:10px}
+.pro-word{font-family:var(--f-brand);font-size:26px;letter-spacing:.01em}
+.pro-word b{font-weight:400;margin-left:6px;font-size:13px;padding:3px 8px;border:1px solid var(--chrome-ink);border-radius:6px;vertical-align:6px;letter-spacing:.08em}
+.pro-hero p{margin:0;color:var(--chrome-muted);font-size:14px;max-width:36ch}
+.pro-price{display:flex;align-items:baseline;gap:4px}.pro-price b{font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}.pro-price span{color:var(--chrome-muted)}
+.pro-status{display:flex;align-items:center;gap:6px;font-size:13px}.pro-status i{width:8px;height:8px;border-radius:50%;background:#3CC985}
+.pro-list{display:flex;flex-direction:column;gap:14px}
+.pro-item{display:flex;gap:12px;align-items:flex-start}
+.pro-ic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+.pro-ic svg.i{width:20px;height:20px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpi{background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kpi span{font-size:12px;color:var(--muted)}
@@ -262,6 +279,17 @@ svg.flip{transform:scaleX(-1)}
 <script>
 (function(){
 const KEY='zavello-proto-v2';
+/* ===== ZavelloPro: edite aqui o plano (nome, preço, período e benefícios) ===== */
+const PRO_PLAN={
+  nome:'ZavelloPro',preco:330,periodo:'mês',
+  beneficios:[
+    {ic:'pay',t:'Gateway com menos taxas',d:'Taxas reduzidas nos pagamentos por Pix, cartão e boleto.'},
+    {ic:'box',t:'Estoque logístico',d:'Controle de estoque e apoio na logística de envio.'},
+    {ic:'chat',t:'Atendimentos práticos',d:'Ferramentas para responder seus clientes mais rápido.'},
+    {ic:'mega',t:'Anúncios impulsionados',d:'Seus anúncios aparecem primeiro no Início e no Para Você.'},
+    {ic:'check',t:'Verificação oficial',d:'Selo de loja verificada no perfil e nos anúncios.'}
+  ]
+};
 const CATS=['Moda','Eletrônicos','Casa','Artesanato','Comida','Esportes','Outros'];
 const IC={
  home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
@@ -281,11 +309,17 @@ const IC={
  comment:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ pay:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+ box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ verified:'<path d="M12 2.5l2.4 1.8 3-.2.9 2.9 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-.9 2.9-3-.2L12 21.5l-2.4-1.8-3 .2-.9-2.9L3.3 15.2l.9-2.9-.9-2.9 2.4-1.8.9-2.9 3 .2z" fill="currentColor" stroke="none"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="#fff"/>',
  dash:'<path d="M3 20h18"/><path d="M6 16v-5M11 16V6M16 16v-8"/>'
 };
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const isPro=id=>id==='me'&&S.pro&&S.pro.ativo;
+const vbadge=id=>isPro(id)?`<span class="vb" title="Loja verificada" aria-label="Loja verificada">${ic('verified')}</span>`:'';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'agora';if(m<60)return m+' min';const h=Math.round(m/60);if(h<24)return h+' h';return Math.round(h/24)+' d'};
 const hhmm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -322,7 +356,7 @@ function ph(p,cls=''){
 }
 function card(p){
   return `<button class="card" data-a="product" data-id="${p.id}">
-    <div style="position:relative">${ph(p)}${p.sellerId==='me'?'<span class="tag">SEU ANÚNCIO</span>':''}</div>
+    <div style="position:relative">${ph(p)}${p.sellerId==='me'?`<span class="tag">${isPro('me')?'IMPULSIONADO':'SEU ANÚNCIO'}</span>`:''}</div>
     <div class="meta"><span class="price">${brl(p.price)}</span><span class="name">${esc(p.name)}</span><span class="city">${p.city?esc(p.city)+' · ':''}${ago(p.createdAt)}</span></div>
   </button>`;
 }
@@ -340,7 +374,7 @@ function vHome(){
 function fillGrid(){
   const g=document.getElementById('grid');if(!g)return;
   const q=ui.q.trim().toLowerCase();
-  const list=S.products.filter(p=>(ui.cat==='Todos'||p.cat===ui.cat)&&(!q||(p.name+' '+p.desc+' '+U(p.sellerId).name).toLowerCase().includes(q))).sort((a,b)=>b.createdAt-a.createdAt);
+  const list=S.products.filter(p=>(ui.cat==='Todos'||p.cat===ui.cat)&&(!q||(p.name+' '+p.desc+' '+U(p.sellerId).name).toLowerCase().includes(q))).sort((a,b)=>(isPro(b.sellerId)-isPro(a.sellerId))||b.createdAt-a.createdAt);
   g.innerHTML=list.length?list.map(card).join(''):S.products.length?`<div class="empty" style="grid-column:1/-1">Nenhum anúncio encontrado. Tente outra busca ou categoria.</div>`
     :`<div class="empty" style="grid-column:1/-1"><span>Nenhum anúncio publicado ainda.</span><button class="btn pri sm" data-a="tab" data-t="vender">${ic('plus')} Publicar o primeiro</button></div>`;
   document.getElementById('count').textContent=list.length+(list.length===1?' anúncio':' anúncios');
@@ -360,13 +394,13 @@ function fyItem(v){
       ${u.id!=='me'?`<button data-a="dm" data-u="${u.id}" data-p="${p?p.id:''}" aria-label="Mensagem">${ic('msg')}<span>Chat</span></button>`:''}
     </div>
     <div class="fy-info">
-      <button class="who" data-a="user" data-id="${u.id}" style="color:#fff;text-align:left">@${esc(u.handle)} <span style="font-weight:400;opacity:.75">· ${ago(v.createdAt)}</span></button>
+      <button class="who" data-a="user" data-id="${u.id}" style="color:#fff;text-align:left">@${esc(u.handle)}${vbadge(u.id)} <span style="font-weight:400;opacity:.75">· ${ago(v.createdAt)}</span></button>
       <p>${esc(v.caption)}</p>
       ${p?`<button class="fy-prod" data-a="product" data-id="${p.id}"><div class="t"><div><b>${brl(p.price)}</b></div><div>${esc(p.name)}</div></div><span class="go">Ver anúncio</span></button>`:''}
     </div></section>`;
 }
 function vForYou(){
-  const vids=[...S.videos].sort((a,b)=>b.likes/(1+(Date.now()-b.createdAt)/36e5)-a.likes/(1+(Date.now()-a.createdAt)/36e5));
+  const vids=[...S.videos].sort((a,b)=>(isPro(b.userId)-isPro(a.userId))||b.likes/(1+(Date.now()-b.createdAt)/36e5)-a.likes/(1+(Date.now()-a.createdAt)/36e5));
   if(ui.fyStart){const i=vids.findIndex(v=>v.id===ui.fyStart);if(i>0)vids.unshift(...vids.splice(i,1));ui.fyStart=null}
   if(!vids.length)return `<div class="fy-empty gut">${ic('play')}<b style="font-size:17px">Nenhum vídeo ainda</b><p>Os vídeos dos anúncios aparecem aqui. Publique um anúncio ou poste um vídeo pelo seu perfil.</p><button class="btn sec" style="background:transparent;color:#fff;border-color:var(--chrome-line)" data-a="tab" data-t="vender">Anunciar produto</button></div>`;
   return `<div class="fy" id="fy">${vids.map(fyItem).join('')}</div>`;
@@ -427,9 +461,10 @@ function profileBody(id){
   const following=S.following.includes(id);
   const tab=ui.profTab;
   return `<div class="view gut">
-    <div class="prof">${av(u,'l')}<h1>${esc(u.name)}</h1><div class="muted">@${esc(u.handle)} · ${esc(u.city||'cidade não informada')}</div>${u.bio?`<p style="margin:0;max-width:40ch">${esc(u.bio)}</p>`:''}</div>
+    <div class="prof">${av(u,'l')}<h1>${esc(u.name)}${vbadge(id)}</h1><div class="muted">@${esc(u.handle)} · ${esc(u.city||'cidade não informada')}</div>${u.bio?`<p style="margin:0;max-width:40ch">${esc(u.bio)}</p>`:''}</div>
     <div class="stats"><div><b>${prods.length}</b>anúncios</div><div><b>${vids.length}</b>vídeos</div><div><b>${kfmt(u.followers+(following&&!isMe?1:0))}</b>seguidores</div></div>
     ${isMe?walletCard():''}
+    ${isMe?proCard():''}
     ${isMe?`<div class="actions"><button class="btn pri" data-a="postVideo">${ic('video')} Postar vídeo</button><button class="btn sec" data-a="editProfile">${ic('edit')} Editar perfil</button></div>`
       :`<div class="actions"><button class="btn ${following?'sec':'pri'}" data-a="follow" data-id="${id}">${following?'Seguindo':'Seguir'}</button><button class="btn sec" data-a="dm" data-u="${id}" data-p="">${ic('msg')} Mensagem</button></div>`}
     <div class="seg"><button class="${tab==='videos'?'on':''}" data-a="ptab" data-t="videos">Vídeos</button><button class="${tab==='vendas'?'on':''}" data-a="ptab" data-t="vendas">Vendas</button></div>
@@ -444,6 +479,7 @@ function profileBody(id){
 /* ---------- PAINEL (gateway) ---------- */
 // Taxas usadas só para os pagamentos de teste. O gateway real envia a taxa de cada pagamento.
 const TEST_FEES={Pix:{pct:.0099,fixo:0},'Cartão':{pct:.0499,fixo:0},Boleto:{pct:0,fixo:3.49}};
+const TEST_FEES_PRO={Pix:{pct:.0049,fixo:0},'Cartão':{pct:.0349,fixo:0},Boleto:{pct:0,fixo:1.99}};
 const ST_LABEL={aprovado:'Aprovado',pendente:'Pendente',recusado:'Recusado',estornado:'Estornado'};
 const DAY=864e5;
 function dayStart(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
@@ -513,6 +549,25 @@ function walletCard(){
     <span class="w-bot"><span>A receber <b>${brl(rec)}</b></span><span class="w-go">Abrir painel ${ic('back','flip')}</span></span>
   </button>`;
 }
+function proCard(){
+  const P=PRO_PLAN;
+  if(isPro('me'))return `<button class="pro-card on" data-a="pro"><span class="pro-mark">PRO</span><span class="tx" style="flex:1;min-width:0"><b>${P.nome} ativo</b><div class="muted" style="font-size:12.5px">${S.pro.teste?'Modo de teste · ':''}desde ${new Date(S.pro.desde).toLocaleDateString('pt-BR')}</div></span><span class="pro-go">Gerenciar</span></button>`;
+  return `<button class="pro-card" data-a="pro"><span class="pro-mark">PRO</span><span class="tx" style="flex:1;min-width:0"><b>Assine o ${P.nome}</b><div class="muted" style="font-size:12.5px">Menos taxas, anúncios impulsionados e selo de verificação</div></span><span class="pro-go">${brl(P.preco)}<small>/${P.periodo}</small></span></button>`;
+}
+function proSheet(){
+  const P=PRO_PLAN,on=isPro('me');
+  return head(P.nome,'Plano de assinatura')+`<div class="sh-body"><div class="view gut">
+    <section class="pro-hero"><span class="pro-word">Zavello<b>Pro</b></span><p>Para quem tem loja no Zavello e quer vender mais com menos trabalho.</p>
+      <div class="pro-price"><b>${brl(P.preco)}</b><span>/${P.periodo}</span></div>
+      ${on?`<span class="pro-status"><i></i>Assinatura ativa${S.pro.teste?' (teste)':''}</span>`:''}</section>
+    <section class="pro-list">${P.beneficios.map(b=>`<div class="pro-item"><span class="pro-ic">${ic(b.ic)}</span><span><b>${esc(b.t)}</b><div class="muted" style="font-size:13px">${esc(b.d)}</div></span></div>`).join('')}</section>
+    ${on?(ui.confirm==='proCancel'?`<div class="confirm"><b>Cancelar a assinatura?</b><span style="font-size:13px">O selo e o impulsionamento saem da sua loja.</span><div class="actions"><button class="btn sec sm" data-a="cancelConfirm">Voltar</button><button class="btn pri sm" data-a="proOff">Cancelar assinatura</button></div></div>`
+        :`<button class="btn sec wide" data-a="proAskCancel">Cancelar assinatura</button>`)
+      :(ui.confirm==='proOn'?`<div class="confirm"><b>Pagamento ainda não disponível</b><span style="font-size:13px">O gateway ainda não está ligado. Você pode ativar o ${esc(P.nome)} em modo de teste para ver como a loja fica, sem cobrança.</span><div class="actions"><button class="btn sec sm" data-a="cancelConfirm">Voltar</button><button class="btn pri sm" data-a="proTest">Ativar teste</button></div></div>`
+        :`<button class="btn pri wide" data-a="proAsk">Assinar por ${brl(P.preco)}/${P.periodo}</button>`)}
+    <p class="muted" style="font-size:12px;margin:0;text-align:center">Benefícios e condições do plano ainda em definição.</p>
+  </div></div>`;
+}
 function registrar(t){
   const status=['aprovado','pendente','recusado','estornado'].includes(t.status)?t.status:'pendente';
   const rec={id:String(t.id||'tx'+uid()),valor:Number(t.valor)||0,taxa:Number(t.taxa)||0,status,metodo:t.metodo||'Pix',comprador:t.comprador||'',produtoId:t.produtoId||null,descricao:t.descricao||'',data:t.data?new Date(t.data).getTime():Date.now(),teste:!!t.teste};
@@ -524,13 +579,15 @@ function registrar(t){
 window.zavelloGateway={
   registrarPagamento:registrar,
   listarPagamentos:()=>JSON.parse(JSON.stringify(S.payments)),
-  conectado:on=>{S.gatewayOn=!!on;save();dashRefresh()}
+  conectado:on=>{S.gatewayOn=!!on;save();dashRefresh()},
+  // Chamar quando o gateway confirmar (ou cancelar) a assinatura ZavelloPro
+  assinatura:ativo=>{S.pro=ativo?{ativo:true,teste:false,desde:Date.now()}:{ativo:false};save();refreshAny()}
 };
 function testPayment(){
   const mine=S.products.filter(p=>p.sellerId==='me');const p=mine.length?mine[Math.floor(Math.random()*mine.length)]:null;
   const metodo=['Pix','Pix','Cartão','Cartão','Boleto'][Math.floor(Math.random()*5)];
   const r=Math.random(),status=r<.65?'aprovado':r<.85?'pendente':r<.95?'recusado':'estornado';
-  const valor=p?p.price:Math.round((20+Math.random()*280)*100)/100;const f=TEST_FEES[metodo];
+  const valor=p?p.price:Math.round((20+Math.random()*280)*100)/100;const f=(isPro('me')?TEST_FEES_PRO:TEST_FEES)[metodo];
   registrar({valor,taxa:Math.round((valor*f.pct+f.fixo)*100)/100,status,metodo,comprador:'Cliente de teste',produtoId:p?p.id:null,descricao:'Venda de teste',data:Date.now()-Math.floor(Math.random()*6.5*DAY),teste:true});
   toast('Pagamento de teste registrado: '+ST_LABEL[status]);
 }
@@ -551,13 +608,14 @@ function sheetHTML(s){
         <h1>${esc(p.name)}</h1>
         <div class="pills"><span class="pill ${p.cond==='Novo'?'ok':''}">${p.cond}</span><span class="pill">${esc(p.cat)}</span>${p.city?`<span class="pill">${esc(p.city)}</span>`:''}<span class="pill">publicado há ${ago(p.createdAt)}</span></div>
         <p class="desc">${esc(p.desc)||'<span class="muted">Sem descrição.</span>'}</p>
-        <button class="seller" data-a="user" data-id="${u.id}">${av(u)}<span class="tx" style="flex:1;min-width:0"><b>${esc(u.name)}</b><div class="muted" style="font-size:13px">@${esc(u.handle)} · ${kfmt(u.followers)} seguidores</div></span></button>
+        <button class="seller" data-a="user" data-id="${u.id}">${av(u)}<span class="tx" style="flex:1;min-width:0"><b>${esc(u.name)}</b>${vbadge(u.id)}<div class="muted" style="font-size:13px">@${esc(u.handle)} · ${kfmt(u.followers)} seguidores</div></span></button>
         ${mine?`<div class="actions"><button class="btn sec" data-a="promote" data-id="${p.id}">${ic('mega')} Divulgar</button><button class="btn sec" data-a="askDel" data-id="${p.id}">${ic('trash')} Excluir</button></div>
           ${ui.confirm==='del:'+p.id?`<div class="confirm"><b>Excluir este anúncio?</b><div class="actions"><button class="btn sec sm" data-a="cancelConfirm">Cancelar</button><button class="btn pri sm" data-a="doDel" data-id="${p.id}">Excluir</button></div></div>`:''}`
         :`<button class="btn pri wide" data-a="dm" data-u="${u.id}" data-p="${p.id}">${ic('msg')} Enviar mensagem ao vendedor</button>
           <button class="btn sec wide" data-a="promote" data-id="${p.id}">${ic('mega')} Compartilhar em um grupo</button>`}
       </div></div>`;
   }
+  if(s.type==='pro')return proSheet();
   if(s.type==='painel')return head('Painel de vendas','Gateway de pagamento')+`<div class="sh-body">${vDash()}</div>`;
   if(s.type==='user'){const u=U(s.id);return head(esc(u.name),'@'+esc(u.handle))+`<div class="sh-body">${profileBody(s.id)}</div>`}
   if(s.type==='group'){
@@ -682,6 +740,11 @@ document.addEventListener('click',e=>{
     case 'testPay':testPayment();break;
     case 'clearTest':S.payments=S.payments.filter(t=>!t.teste);save();toast('Pagamentos de teste apagados');dashRefresh();break;
     case 'painel':push({type:'painel'});break;
+    case 'pro':push({type:'pro'});break;
+    case 'proAsk':ui.confirm='proOn';renderSheet(true);break;
+    case 'proAskCancel':ui.confirm='proCancel';renderSheet(true);break;
+    case 'proTest':S.pro={ativo:true,teste:true,desde:Date.now()};save();ui.confirm=null;toast(PRO_PLAN.nome+' ativado em modo de teste');renderSheet(true);break;
+    case 'proOff':S.pro={ativo:false};save();ui.confirm=null;toast('Assinatura cancelada');renderSheet(true);break;
     case 'cat':ui.cat=d.c;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.c===d.c));fillGrid();break;
     case 'back':ui.sheets.pop();ui.confirm=null;renderSheet(true);if(!ui.sheets.length)refresh();break;
     case 'product':push({type:'product',id:d.id});break;
