@@ -20,6 +20,10 @@ O que dá para testar:
 
 O app começa vazio, sem anúncios de exemplo. Tudo o que você cria fica salvo apenas no navegador (localStorage). Em "Perfil" há um botão para apagar seus dados.
 
+## Loja ou cliente
+
+Todo avatar tem um pequeno ícone no canto: **vitrine de loja** (fundo cinza-escuro) para perfis que têm loja, e **sacola de compras** (fundo branco) para clientes que só compram. O perfil também mostra a etiqueta "Loja" ou "Cliente". Um cliente vira loja ao criar a loja em Minha loja.
+
 ## ZavelloPro (assinatura)
 
 O plano **ZavelloPro** aparece na criação da loja (etapa Plano), na aba Loja de Minha loja e no perfil pessoal (R$ 330,00/mês). A página do plano mostra os benefícios:

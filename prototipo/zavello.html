@@ -275,6 +275,19 @@ s.old{color:var(--muted);font-size:.85em}
 .off{font-size:11.5px;font-weight:600;background:var(--ink);color:#fff;padding:1px 6px;border-radius:5px}
 .tag.promo{left:auto;right:8px;background:var(--ink)}
 .pill.bad{color:var(--bad)}
+.avw{position:relative;display:inline-flex;flex:none}
+.kind{position:absolute;right:-2px;bottom:-2px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--surface)}
+.kind.store{background:var(--chrome);color:var(--chrome-ink)}
+.kind.buyer{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.kind svg.i{stroke-width:2.2}
+.avw.s .kind{width:16px;height:16px;right:-4px;bottom:-3px;border-width:1.5px}.avw.s .kind svg.i{width:9px;height:9px}
+.avw.m .kind{width:20px;height:20px}.avw.m .kind svg.i{width:11px;height:11px}
+.avw.l .kind{width:30px;height:30px;border-width:3px}.avw.l .kind svg.i{width:16px;height:16px}
+.top .kind{border-color:var(--chrome)}
+.kind-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.kind-pill svg.i{width:14px;height:14px}
+.kind-pill.store{background:var(--chrome);color:var(--chrome-ink)}
+.kind-pill.buyer{background:var(--soft);color:var(--ink)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpi{background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kpi span{font-size:12px;color:var(--muted)}
@@ -345,6 +358,7 @@ const IC={
  comment:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ bag:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
  store:'<path d="M4 11v9h16v-9"/><path d="M3.5 10 5 4h14l1.5 6"/><path d="M3.5 10a2.8 2.8 0 0 0 5.6 0 2.9 2.9 0 0 0 5.8 0 2.8 2.8 0 0 0 5.6 0"/><path d="M10 20v-5h4v5"/>',
  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -376,7 +390,7 @@ const kfmt=n=>n>=1000?(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})
 const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 
 function seed(){
-  return {v:2,users:{me:{id:'me',name:'Sua Loja',handle:'sualoja',bio:'Toque em “Editar perfil” para personalizar sua loja.',hue:0,city:'',followers:0}},
+  return {v:2,users:{me:{id:'me',name:'Meu perfil',handle:'meuperfil',bio:'',hue:0,city:'',followers:0}},
     products:[],videos:[],groups:[],chats:[],following:[],payments:[]};
 }
 
@@ -397,7 +411,10 @@ const U=id=>S.users[id]||{id,name:'Usuário',handle:'usuario',hue:0};
 const Pr=id=>S.products.find(p=>p.id===id);
 const G=id=>S.groups.find(g=>g.id===id);
 
-const av=(u,size='m')=>`<span class="av ${size}" style="--h:${u.hue}">${esc(initials(u.name))}</span>`;
+function isStore(id){return id==='me'?!!S.store:!!U(id).loja}
+const av=(u,size='m')=>{const st=isStore(u.id),k=st?'Loja':'Cliente';
+  return `<span class="avw ${size}"><span class="av ${size}" style="--h:${u.hue}">${esc(initials(u.name))}</span><span class="kind ${st?'store':'buyer'}" title="${k}" aria-label="${k}" role="img">${ic(st?'store':'bag')}</span></span>`};
+const kindPill=id=>isStore(id)?`<span class="kind-pill store">${ic('store')} Loja</span>`:`<span class="kind-pill buyer">${ic('bag')} Cliente</span>`;
 function ph(p,cls=''){
   if(!p)return'';
   const img=p.photos&&p.photos[0]?`<img src="${p.photos[0]}" alt="${esc(p.name)}">`:'';
@@ -610,7 +627,7 @@ function profileBody(id){
   const following=S.following.includes(id);
   const tab=ui.profTab;
   return `<div class="view gut">
-    <div class="prof">${av(u,'l')}<h1>${esc(u.name)}${vbadge(id)}</h1><div class="muted">@${esc(u.handle)} · ${esc(u.city||'cidade não informada')}</div>${u.bio?`<p style="margin:0;max-width:40ch">${esc(u.bio)}</p>`:''}</div>
+    <div class="prof">${av(u,'l')}<h1>${esc(u.name)}${vbadge(id)}</h1>${kindPill(id)}${isMe&&!S.store?`<button class="btn sec sm" data-a="tab" data-t="vender">${ic('store')} Transformar em loja</button>`:''}<div class="muted">@${esc(u.handle)} · ${esc(u.city||'cidade não informada')}</div>${u.bio?`<p style="margin:0;max-width:40ch">${esc(u.bio)}</p>`:''}</div>
     <div class="stats"><div><b>${prods.length}</b>anúncios</div><div><b>${vids.length}</b>vídeos</div><div><b>${kfmt(u.followers+(following&&!isMe?1:0))}</b>seguidores</div></div>
     ${isMe?walletCard():''}
     ${isMe?proCard():''}
