@@ -16,7 +16,7 @@ O que dá para testar:
   - **Loja**: editar dados e endereço, e o cartão do plano de assinatura.
 - **Grupos**: entrar e criar comunidades, publicar e divulgar seus anúncios com card clicável.
 - **Chat**: mensagens privadas com clientes, vinculadas ao anúncio (as respostas dos clientes são simuladas).
-- **Perfil**: vídeos e vendas da loja, postar vídeo do aparelho, editar perfil. No perfil pessoal fica o cartão **Painel de vendas** (saldo disponível e a receber), que abre o painel do gateway: vendas em 30 dias, ticket médio, receita dos últimos 7 dias, formas de pagamento e lista de transações.
+- **Perfil**: vídeos e vendas da loja, postar vídeo do aparelho, editar perfil (nome, usuário, cidade, bio, foto de perfil e foto de capa). No perfil pessoal fica o cartão **Painel de vendas** (saldo disponível e a receber), que abre o painel do gateway: vendas em 30 dias, ticket médio, receita dos últimos 7 dias, formas de pagamento e lista de transações.
 
 O app começa vazio, sem anúncios de exemplo. Tudo o que você cria fica salvo apenas no navegador (localStorage). Em "Perfil" há um botão para apagar seus dados.
 

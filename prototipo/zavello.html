@@ -288,6 +288,18 @@ s.old{color:var(--muted);font-size:.85em}
 .kind-pill svg.i{width:14px;height:14px}
 .kind-pill.store{background:var(--chrome);color:var(--chrome-ink)}
 .kind-pill.buyer{background:var(--soft);color:var(--ink)}
+.av img{width:100%;height:100%;object-fit:cover}
+.cover{margin:-16px calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));aspect-ratio:16/7;max-height:200px;overflow:hidden;background:var(--soft)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.prof.oncover{margin-top:-60px}
+.prof.oncover .avw .av{box-shadow:0 0 0 4px var(--bg)}
+.ed-media{position:relative;padding-bottom:36px}
+.ed-cover{aspect-ratio:16/7;border-radius:12px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--muted);font-size:13px}
+.ed-cover img{width:100%;height:100%;object-fit:cover}
+.ed-av{position:absolute;left:16px;bottom:0;width:76px;height:76px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:24px;overflow:hidden;box-shadow:0 0 0 4px var(--bg)}
+.ed-av img{width:100%;height:100%;object-fit:cover}
+.ed-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ed-btns label{cursor:pointer}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpi{background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kpi span{font-size:12px;color:var(--muted)}
@@ -413,7 +425,7 @@ const G=id=>S.groups.find(g=>g.id===id);
 
 function isStore(id){return id==='me'?!!S.store:!!U(id).loja}
 const av=(u,size='m')=>{const st=isStore(u.id),k=st?'Loja':'Cliente';
-  return `<span class="avw ${size}"><span class="av ${size}" style="--h:${u.hue}">${esc(initials(u.name))}</span><span class="kind ${st?'store':'buyer'}" title="${k}" aria-label="${k}" role="img">${ic(st?'store':'bag')}</span></span>`};
+  return `<span class="avw ${size}"><span class="av ${size}" style="--h:${u.hue}">${u.photo?`<img src="${u.photo}" alt="">`:esc(initials(u.name))}</span><span class="kind ${st?'store':'buyer'}" title="${k}" aria-label="${k}" role="img">${ic(st?'store':'bag')}</span></span>`};
 const kindPill=id=>isStore(id)?`<span class="kind-pill store">${ic('store')} Loja</span>`:`<span class="kind-pill buyer">${ic('bag')} Cliente</span>`;
 function ph(p,cls=''){
   if(!p)return'';
@@ -627,7 +639,8 @@ function profileBody(id){
   const following=S.following.includes(id);
   const tab=ui.profTab;
   return `<div class="view gut">
-    <div class="prof">${av(u,'l')}<h1>${esc(u.name)}${vbadge(id)}</h1>${kindPill(id)}${isMe&&!S.store?`<button class="btn sec sm" data-a="tab" data-t="vender">${ic('store')} Transformar em loja</button>`:''}<div class="muted">@${esc(u.handle)} · ${esc(u.city||'cidade não informada')}</div>${u.bio?`<p style="margin:0;max-width:40ch">${esc(u.bio)}</p>`:''}</div>
+    ${u.cover?`<div class="cover"><img src="${u.cover}" alt="Capa de ${esc(u.name)}"></div>`:''}
+    <div class="prof ${u.cover?'oncover':''}">${av(u,'l')}<h1>${esc(u.name)}${vbadge(id)}</h1>${kindPill(id)}${isMe&&!S.store?`<button class="btn sec sm" data-a="tab" data-t="vender">${ic('store')} Transformar em loja</button>`:''}<div class="muted">@${esc(u.handle)} · ${esc(u.city||'cidade não informada')}</div>${u.bio?`<p style="margin:0;max-width:40ch">${esc(u.bio)}</p>`:''}</div>
     <div class="stats"><div><b>${prods.length}</b>anúncios</div><div><b>${vids.length}</b>vídeos</div><div><b>${kfmt(u.followers+(following&&!isMe?1:0))}</b>seguidores</div></div>
     ${isMe?walletCard():''}
     ${isMe?proCard():''}
@@ -832,8 +845,20 @@ function sheetHTML(s){
   }
   if(s.type==='editProfile'){
     const u=S.users.me;
+    const d=ui.pdraft;
     return head('Editar perfil')+`<div class="sh-body"><div class="view gut"><form class="f" id="profForm">
-      <div class="fld"><label for="eName">Nome da loja</label><input id="eName" maxlength="40" value="${esc(u.name)}"></div>
+      <div class="fld"><label>Fotos</label>
+        <div class="ed-media">
+          <div class="ed-cover" id="edCover">${d.cover?`<img src="${d.cover}" alt="Capa">`:'<span>Sem capa</span>'}</div>
+          <div class="ed-av" id="edAv">${d.photo?`<img src="${d.photo}" alt="Foto de perfil">`:esc(initials(u.name))}</div>
+        </div>
+        <div class="ed-btns">
+          <label class="btn sec sm">${ic('cam')} Foto de perfil<input type="file" id="ePhoto" accept="image/*" hidden></label>
+          <label class="btn sec sm">${ic('cam')} Capa<input type="file" id="eCover" accept="image/*" hidden></label>
+        </div>
+        <div class="ed-btns"><button type="button" class="btn sec sm" data-a="rmPPhoto" id="rmPhotoBtn" ${d.photo?'':'hidden'}>Remover foto</button><button type="button" class="btn sec sm" data-a="rmPCover" id="rmCoverBtn" ${d.cover?'':'hidden'}>Remover capa</button></div>
+      </div>
+      <div class="fld"><label for="eName">${S.store?'Nome da loja':'Nome'}</label><input id="eName" maxlength="40" value="${esc(u.name)}"></div>
       <div class="fld"><label for="eHandle">Usuário</label><input id="eHandle" maxlength="24" value="${esc(u.handle)}"></div>
       <div class="fld"><label for="eCity">Cidade</label><input id="eCity" value="${esc(u.city)}"></div>
       <div class="fld"><label for="eBio">Bio</label><textarea id="eBio" rows="3" maxlength="160">${esc(u.bio)}</textarea></div>
@@ -897,7 +922,7 @@ function openThread(userId,productId){
 
 const isOpen=id=>{const s=ui.sheets[ui.sheets.length-1];return s&&s.type==='thread'&&s.id===id};
 
-function compress(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const max=900,k=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+function compress(file,max=900){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{k=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 function grabDraft(){const d=ui.draft;const v=id=>{const e=$(id);return e?e.value:undefined};if($('stNome')||$('stCep'))grabStore();if(!$('sName'))return;d.name=v('sName');d.price=v('sPrice');d.qty=v('sQty');d.sku=v('sSku');d.cat=v('sCat');d.desc=v('sDesc');d.mkVideo=$('sVideo').checked}
 
 /* ---------- EVENTS ---------- */
@@ -933,7 +958,9 @@ document.addEventListener('click',e=>{
     case 'openVideo':ui.fyStart=d.id;go('foryou');break;
     case 'postVideo':ui.vdraft={};push({type:'postVideo'});break;
     case 'clearVid':ui.vdraft.src=null;ui.vdraft.file=null;renderSheet(true);break;
-    case 'editProfile':push({type:'editProfile'});break;
+    case 'editProfile':ui.pdraft={photo:S.users.me.photo||null,cover:S.users.me.cover||null};push({type:'editProfile'});break;
+    case 'rmPPhoto':ui.pdraft.photo=null;$('edAv').textContent=initials(S.users.me.name);a.hidden=true;break;
+    case 'rmPCover':ui.pdraft.cover=null;$('edCover').innerHTML='<span>Sem capa</span>';a.hidden=true;break;
     case 'cond':ui.draft.cond=d.c;a.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===a));break;
     case 'rmPhoto':grabDraft();ui.draft.photos.splice(+d.i,1);renderSheet(true);break;
     case 'newProduct':ui.draft={photos:[],cond:'Novo'};push({type:'productForm'});break;
@@ -962,6 +989,13 @@ document.addEventListener('change',async e=>{
     grabDraft();const files=[...e.target.files].slice(0,5-ui.draft.photos.length);
     for(const f of files){try{ui.draft.photos.push(await compress(f))}catch(err){toast('Não consegui ler uma das imagens. Use JPG ou PNG.')}}
     renderSheet(true);
+  }
+  if(e.target.id==='ePhoto'||e.target.id==='eCover'){
+    const f=e.target.files[0];if(!f)return;const isC=e.target.id==='eCover';
+    try{const src=await compress(f,isC?1000:400);ui.pdraft[isC?'cover':'photo']=src;
+      $(isC?'edCover':'edAv').innerHTML=`<img src="${src}" alt="">`;$(isC?'rmCoverBtn':'rmPhotoBtn').hidden=false}
+    catch(err){toast('Não consegui ler essa imagem. Use JPG ou PNG.')}
+    e.target.value='';
   }
   if(e.target.id==='vidInput'){
     const f=e.target.files[0];if(!f)return;ui.vdraft=ui.vdraft||{};ui.vdraft.cap=($('vCap')||{}).value||'';
@@ -1019,7 +1053,7 @@ document.addEventListener('submit',async e=>{
     const g=G(ui.sheets[ui.sheets.length-1].id);g.posts.unshift({id:uid(),userId:'me',text:t,productId:pid||null,ts:Date.now(),likes:0});save();toast('Publicado em '+g.name);renderSheet(true);
   }
   if(id==='profForm'){
-    const u=S.users.me;u.name=$('eName').value.trim()||u.name;u.handle=($('eHandle').value.trim().replace(/^@/,'').replace(/\s+/g,'').toLowerCase())||u.handle;u.city=$('eCity').value.trim();u.bio=$('eBio').value.trim();
+    const u=S.users.me;u.photo=ui.pdraft.photo;u.cover=ui.pdraft.cover;u.name=$('eName').value.trim()||u.name;u.handle=($('eHandle').value.trim().replace(/^@/,'').replace(/\s+/g,'').toLowerCase())||u.handle;u.city=$('eCity').value.trim();u.bio=$('eBio').value.trim();
     save();ui.sheets.pop();if(S.store){S.store.nome=u.name;S.store.desc=u.bio}toast('Perfil atualizado');render();
   }
   if(id==='groupForm'){
