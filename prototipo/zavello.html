@@ -34,7 +34,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .view{padding-block:16px 24px;display:flex;flex-direction:column;gap:18px}
 
 /* nav */
-nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);background:var(--chrome);border-top:1px solid var(--chrome-line);padding-block:6px 8px}
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--chrome);border-top:1px solid var(--chrome-line);padding-block:6px 8px}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--chrome-muted);padding:4px 0;position:relative;white-space:nowrap}
 nav.tabs button.on{color:var(--chrome-ink);font-weight:600}
 nav.tabs .sell{align-self:center}
@@ -207,6 +207,21 @@ form.f{display:flex;flex-direction:column;gap:14px}
 .gw h3{margin:0;font-size:17px;font-weight:600}
 .gw p{margin:0;font-size:13.5px;color:var(--chrome-muted);max-width:52ch}
 .gw .btn.sec{background:transparent;border-color:var(--chrome-line);color:var(--chrome-ink)}
+.wallet{display:flex;flex-direction:column;gap:14px;width:100%;text-align:left;color:var(--chrome-ink);border-radius:18px;padding:16px 18px;
+  background:radial-gradient(120% 140% at 100% 0%,#4A4B51 0%,transparent 55%),var(--chrome);box-shadow:0 10px 28px rgba(46,47,51,.22);transition:transform .15s ease}
+.wallet:active{transform:scale(.985)}
+.w-top,.w-bot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--chrome-muted)}
+.w-lbl{display:flex;align-items:center;gap:6px;color:var(--chrome-ink);font-weight:600;font-size:13.5px}
+.w-lbl svg.i{width:18px;height:18px}
+.w-st{display:flex;align-items:center;gap:6px;font-size:11.5px}
+.w-st i{width:7px;height:7px;border-radius:50%;background:#E0A526}.w-st.on i{background:#3CC985}
+.w-mid{display:flex;flex-direction:column;gap:2px}
+.w-mid small{font-size:12px;color:var(--chrome-muted)}
+.w-mid b{font-size:28px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.w-bot b{color:var(--chrome-ink);font-weight:600;font-variant-numeric:tabular-nums}
+.w-go{display:flex;align-items:center;gap:4px;color:var(--chrome-ink);font-weight:600}
+.w-go svg.i{width:16px;height:16px}
+svg.flip{transform:scaleX(-1)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpi{background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kpi span{font-size:12px;color:var(--muted)}
@@ -414,6 +429,7 @@ function profileBody(id){
   return `<div class="view gut">
     <div class="prof">${av(u,'l')}<h1>${esc(u.name)}</h1><div class="muted">@${esc(u.handle)} · ${esc(u.city||'cidade não informada')}</div>${u.bio?`<p style="margin:0;max-width:40ch">${esc(u.bio)}</p>`:''}</div>
     <div class="stats"><div><b>${prods.length}</b>anúncios</div><div><b>${vids.length}</b>vídeos</div><div><b>${kfmt(u.followers+(following&&!isMe?1:0))}</b>seguidores</div></div>
+    ${isMe?walletCard():''}
     ${isMe?`<div class="actions"><button class="btn pri" data-a="postVideo">${ic('video')} Postar vídeo</button><button class="btn sec" data-a="editProfile">${ic('edit')} Editar perfil</button></div>`
       :`<div class="actions"><button class="btn ${following?'sec':'pri'}" data-a="follow" data-id="${id}">${following?'Seguindo':'Seguir'}</button><button class="btn sec" data-a="dm" data-u="${id}" data-p="">${ic('msg')} Mensagem</button></div>`}
     <div class="seg"><button class="${tab==='videos'?'on':''}" data-a="ptab" data-t="videos">Vídeos</button><button class="${tab==='vendas'?'on':''}" data-a="ptab" data-t="vendas">Vendas</button></div>
@@ -445,7 +461,6 @@ function vDash(){
   const mmax=Math.max(1,...methods.map(x=>x.v));
   const connected=!!S.gatewayOn;
   return `<div class="view gut">
-    <div><div class="eyebrow">Painel do vendedor</div><h2 class="sec" style="font-size:21px;margin-top:4px">Vendas e recebimentos</h2></div>
     <section class="gw">
       <div class="st ${connected?'on':''}"><i></i>${connected?'Gateway conectado':'Gateway não conectado'}</div>
       <h3>Gateway de pagamento</h3>
@@ -488,18 +503,28 @@ function showTip(g){
   const x=r.left-pr.left+(+g.dataset.x)*r.width,yv=r.top-pr.top+(+g.dataset.y)*r.height-8;
   tip.style.left=Math.max(60,Math.min(pr.width-60,x))+'px';tip.style.top=yv+'px';
 }
+function dashRefresh(){const s=ui.sheets[ui.sheets.length-1];if(s&&s.type==='painel')renderSheet(true);else if(!ui.sheets.length&&ui.tab==='perfil'){const st=$('main').scrollTop;renderMain();$('main').scrollTop=st}}
+function walletCard(){
+  const ap=S.payments.filter(t=>t.status==='aprovado'),pe=S.payments.filter(t=>t.status==='pendente');
+  const saldo=ap.reduce((a,t)=>a+t.valor-t.taxa,0),rec=pe.reduce((a,t)=>a+t.valor,0);
+  return `<button class="wallet" data-a="painel">
+    <span class="w-top"><span class="w-lbl">${ic('dash')} Painel de vendas</span><span class="w-st ${S.gatewayOn?'on':''}"><i></i>${S.gatewayOn?'Gateway conectado':'Gateway não conectado'}</span></span>
+    <span class="w-mid"><small>Saldo disponível</small><b>${brl(saldo)}</b></span>
+    <span class="w-bot"><span>A receber <b>${brl(rec)}</b></span><span class="w-go">Abrir painel ${ic('back','flip')}</span></span>
+  </button>`;
+}
 function registrar(t){
   const status=['aprovado','pendente','recusado','estornado'].includes(t.status)?t.status:'pendente';
   const rec={id:String(t.id||'tx'+uid()),valor:Number(t.valor)||0,taxa:Number(t.taxa)||0,status,metodo:t.metodo||'Pix',comprador:t.comprador||'',produtoId:t.produtoId||null,descricao:t.descricao||'',data:t.data?new Date(t.data).getTime():Date.now(),teste:!!t.teste};
   const i=S.payments.findIndex(x=>x.id===rec.id);if(i>=0)S.payments[i]=rec;else S.payments.push(rec);
-  save();if(ui.tab==='painel'&&!ui.sheets.length){const st=$('main').scrollTop;renderMain();$('main').scrollTop=st}
+  save();dashRefresh();
   return rec;
 }
 // Ponto de integração para o gateway: window.zavelloGateway.registrarPagamento({...})
 window.zavelloGateway={
   registrarPagamento:registrar,
   listarPagamentos:()=>JSON.parse(JSON.stringify(S.payments)),
-  conectado:on=>{S.gatewayOn=!!on;save();if(ui.tab==='painel')renderMain()}
+  conectado:on=>{S.gatewayOn=!!on;save();dashRefresh()}
 };
 function testPayment(){
   const mine=S.products.filter(p=>p.sellerId==='me');const p=mine.length?mine[Math.floor(Math.random()*mine.length)]:null;
@@ -533,6 +558,7 @@ function sheetHTML(s){
           <button class="btn sec wide" data-a="promote" data-id="${p.id}">${ic('mega')} Compartilhar em um grupo</button>`}
       </div></div>`;
   }
+  if(s.type==='painel')return head('Painel de vendas','Gateway de pagamento')+`<div class="sh-body">${vDash()}</div>`;
   if(s.type==='user'){const u=U(s.id);return head(esc(u.name),'@'+esc(u.handle))+`<div class="sh-body">${profileBody(s.id)}</div>`}
   if(s.type==='group'){
     const g=G(s.id);const mine=S.products.filter(p=>p.sellerId==='me');
@@ -600,7 +626,7 @@ function sheetHTML(s){
 const $=id=>document.getElementById(id);
 function renderNav(){
   const n=unreadTotal();
-  const t=[['inicio','home','Início'],['foryou','play','Para Você'],['vender','plus','Vender'],['grupos','users','Grupos'],['chat','chat','Chat'],['painel','dash','Painel']];
+  const t=[['inicio','home','Início'],['foryou','play','Para Você'],['vender','plus','Vender'],['grupos','users','Grupos'],['chat','chat','Chat']];
   $('nav').innerHTML=t.map(([k,i,l])=>k==='vender'
     ?`<button class="sell" data-a="tab" data-t="${k}" aria-label="${l}"><span class="plus">${ic(i)}</span></button>`
     :`<button class="${ui.tab===k?'on':''}" data-a="tab" data-t="${k}">${ic(i)}<span>${l}</span>${k==='chat'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
@@ -609,7 +635,7 @@ function renderNav(){
 function renderMain(){
   const m=$('main');
     m.style.overflowY=ui.tab==='foryou'?'hidden':'auto';
-  m.innerHTML=ui.tab==='inicio'?vHome():ui.tab==='foryou'?vForYou():ui.tab==='vender'?vSell():ui.tab==='grupos'?vGroups():ui.tab==='chat'?vChat():ui.tab==='painel'?vDash():profileBody('me');
+  m.innerHTML=ui.tab==='inicio'?vHome():ui.tab==='foryou'?vForYou():ui.tab==='vender'?vSell():ui.tab==='grupos'?vGroups():ui.tab==='chat'?vChat():profileBody('me');
   if(ui.tab==='inicio')fillGrid();
   if(ui.tab==='foryou')watchVideos($('fy'));
   m.scrollTop=0;
@@ -654,7 +680,8 @@ document.addEventListener('click',e=>{
     case 'tab':grabDraft();go(d.t);break;
     case 'bar':showTip(a);break;
     case 'testPay':testPayment();break;
-    case 'clearTest':S.payments=S.payments.filter(t=>!t.teste);save();toast('Pagamentos de teste apagados');renderMain();break;
+    case 'clearTest':S.payments=S.payments.filter(t=>!t.teste);save();toast('Pagamentos de teste apagados');dashRefresh();break;
+    case 'painel':push({type:'painel'});break;
     case 'cat':ui.cat=d.c;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.c===d.c));fillGrid();break;
     case 'back':ui.sheets.pop();ui.confirm=null;renderSheet(true);if(!ui.sheets.length)refresh();break;
     case 'product':push({type:'product',id:d.id});break;
@@ -742,8 +769,9 @@ document.addEventListener('submit',async e=>{
 });
 
 const start=(location.hash||'').slice(1);
-ui.tab=['inicio','foryou','vender','grupos','chat','painel','perfil'].includes(start)?start:'inicio';
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==ui.tab&&['inicio','foryou','vender','grupos','chat','painel','perfil'].includes(h))go(h)});
+ui.tab=['inicio','foryou','vender','grupos','chat','perfil'].includes(start)?start:start==='painel'?'perfil':'inicio';
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==ui.tab&&['inicio','foryou','vender','grupos','chat','perfil'].includes(h))go(h)});
 render();
+if(start==='painel')push({type:'painel'});
 })();
 </script>
