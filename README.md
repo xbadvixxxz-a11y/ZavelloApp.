@@ -1,63 +1,109 @@
 # Zavello
 
-App de vendas variadas com anúncios, comunidades, vídeos e chat privado.
+Marketplace com lojas, vídeos de produtos (Para Você), comunidades e chat privado entre clientes e lojas.
 
-## Protótipo
+- **Site:** HTML, CSS e JavaScript em `site/`, sem etapa de build. Publicado pelo GitHub Pages.
+- **Servidor:** [Supabase](https://supabase.com). Cuida de login, banco de dados (Postgres), fotos e vídeos (Storage) e chat em tempo real.
+- **Banco:** `supabase/schema.sql` cria todas as tabelas, as regras de segurança e o espaço para arquivos.
 
-`prototipo/zavello.html` é um protótipo navegável (HTML/CSS/JS puro, sem backend) para testar a ideia no celular ou no computador.
+## Colocar no ar (uma vez)
 
-O que dá para testar:
+### 1. Criar o projeto no Supabase
+1. Crie uma conta em supabase.com e clique em **New project**. Escolha a região **South America (São Paulo)**.
+2. Abra **SQL Editor → New query**, cole todo o conteúdo de `supabase/schema.sql` e clique em **Run**.
+3. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public**.
 
-- **Início**: anúncios com busca e filtro por categoria; toque num anúncio para ver detalhes.
-- **Para Você**: feed vertical de vídeos de anúncios, com curtir, compartilhar, chat e botão "Ver anúncio".
-- **Minha loja** (botão central): cadastro da loja em 3 etapas (dados, endereço e plano Grátis ou ZavelloPro). Com a loja criada:
-  - **Estoque**: adicionar produtos (fotos, nome, preço, unidades, SKU, categoria, condição, descrição) e ajustar as unidades com − / +. Mostra "Baixo" com 3 unidades ou menos e "Esgotado" com zero. Pagamentos aprovados no Painel descontam 1 unidade do produto.
-  - **Promoções**: desconto em % para todos ou alguns produtos, com data de início e fim. Podem ser pausadas ou excluídas. O preço com desconto aparece na vitrine e no anúncio.
-  - **Loja**: editar dados e endereço, e o cartão do plano de assinatura.
-- **Grupos**: entrar e criar comunidades, publicar e divulgar seus anúncios com card clicável.
-- **Chat**: mensagens privadas com clientes, vinculadas ao anúncio (as respostas dos clientes são simuladas).
-- **Perfil**: vídeos e vendas da loja, postar vídeo do aparelho, editar perfil (nome, usuário, cidade, bio, foto de perfil e foto de capa). No perfil pessoal fica o cartão **Painel de vendas** (saldo disponível e a receber), que abre o painel do gateway: vendas em 30 dias, ticket médio, receita dos últimos 7 dias, formas de pagamento e lista de transações.
+### 2. Ligar o GitHub Pages
+1. No GitHub, abra o repositório e vá em **Settings → Pages**. Em **Source**, escolha **GitHub Actions**.
+2. Vá em **Settings → Secrets and variables → Actions → aba Variables** e crie duas variáveis:
+   - `SUPABASE_URL`: a Project URL.
+   - `SUPABASE_ANON_KEY`: a chave anon public.
 
-O app começa vazio, sem anúncios de exemplo. Tudo o que você cria fica salvo apenas no navegador (localStorage). Em "Perfil" há um botão para apagar seus dados.
+   A chave anon é pública por natureza. O que protege os dados são as regras do banco (RLS).
+3. Junte esta branch na `main`. O fluxo **Publicar site** roda sozinho e mostra o endereço do site, por exemplo `https://<usuario>.github.io/ZavelloApp./`. Também dá para rodar o fluxo manualmente em **Actions → Publicar site → Run workflow**.
 
-## Loja ou cliente
+### 3. Ajustar o login no Supabase
+Em **Authentication → URL Configuration**:
+- **Site URL:** o endereço do site no GitHub Pages.
+- **Redirect URLs:** adicione o mesmo endereço.
 
-Todo avatar tem um pequeno ícone no canto: **vitrine de loja** (fundo cinza-escuro) para perfis que têm loja, e **sacola de compras** (fundo branco) para clientes que só compram. O perfil também mostra a etiqueta "Loja" ou "Cliente". Um cliente vira loja ao criar a loja em Minha loja.
+Assim os links de confirmação de e-mail e de "esqueci minha senha" voltam para o site.
 
-## ZavelloPro (assinatura)
+Recomendado antes de divulgar:
+- Em **Authentication → Emails → SMTP Settings**, configure um provedor de e-mail próprio. O envio padrão do Supabase tem limite baixo por hora.
+- Personalize os textos dos e-mails em **Authentication → Email Templates**. Eles vêm em inglês.
 
-O plano **ZavelloPro** aparece na criação da loja (etapa Plano), na aba Loja de Minha loja e no perfil pessoal (R$ 330,00/mês). A página do plano mostra os benefícios:
+## O que o site faz
 
-- Gateway com menos taxas
-- Estoque logístico
-- Atendimentos práticos
-- Anúncios impulsionados
-- Verificação oficial
-
-Nome, preço, período e benefícios ficam no objeto `PRO_PLAN`, no início do script, para serem ajustados facilmente.
-
-Como o gateway ainda não está ligado, o botão "Assinar" ativa o plano em **modo de teste**, sem cobrança. Com o plano ativo, a loja ganha selo de verificação, os anúncios aparecem primeiro no Início e no Para Você (marcados como "Impulsionado"), e os pagamentos de teste usam taxas menores (`TEST_FEES_PRO`).
+- **Contas:** cadastro com e-mail e senha, confirmação por e-mail e recuperação de senha.
+- **Perfis:** foto, capa, nome, usuário, cidade e bio. Um ícone no avatar e uma etiqueta mostram se o perfil é **Loja** (vitrine) ou **Cliente** (sacola).
+- **Minha loja:** cadastro em 3 etapas: dados, endereço e plano. O endereço completo só o dono vê; clientes veem bairro e cidade. A loja tem:
+  - **Estoque:** produtos com até 5 fotos, preço, unidades, SKU, categoria e condição. Dá para editar e excluir.
+  - **Promoções:** desconto em % por período, para todos os produtos ou só alguns.
+  - **Loja:** edição dos dados e do endereço, e o plano.
+- **Início:** vitrine com busca e categorias. O preço promocional aparece automaticamente.
+- **Para Você:** feed de vídeos das lojas (até 50 MB por vídeo), com curtidas e link para o produto.
+- **Grupos:** criar grupo, entrar, sair, publicar e divulgar produtos.
+- **Chat:** conversas privadas em tempo real entre cliente e loja, com contador de não lidas.
+- **Painel de vendas** (no perfil da loja): saldo, valores a receber, vendas em 30 dias, ticket médio, gráfico de 7 dias e transações vindas do gateway.
 
 ## Integração com o gateway de pagamento
 
-Enquanto não há backend, o Painel lê os pagamentos por uma função global:
+O gateway grava direto no Supabase usando a chave **service_role**. Essa chave é secreta: use só no servidor do gateway, nunca no site.
 
-```js
-window.zavelloGateway.registrarPagamento({
-  id: 'pay_123',            // id do gateway (repetir o id atualiza o pagamento)
-  valor: 199.90,            // valor bruto em reais
-  taxa: 1.98,               // taxa cobrada pelo gateway
-  status: 'aprovado',       // aprovado | pendente | recusado | estornado
-  metodo: 'Pix',            // Pix | Cartão | Boleto
-  comprador: 'Nome do cliente',
-  produtoId: 'p...',        // opcional: id do anúncio vendido
-  descricao: 'Pedido #123', // usado quando não há produtoId
-  data: '2026-11-06T14:30:00-03:00'
-});
-window.zavelloGateway.conectado(true);   // muda o status para "Gateway conectado"
-// O painel também abre direto pelo endereço com #painel
-window.zavelloGateway.listarPagamentos();
-window.zavelloGateway.assinatura(true);  // gateway confirmou a assinatura ZavelloPro (false cancela)
+**Pagamentos** (tabela `payments`). Repetir o mesmo `id` atualiza o pagamento.
+
+```http
+POST https://<projeto>.supabase.co/rest/v1/payments
+apikey: <service_role>
+Authorization: Bearer <service_role>
+Content-Type: application/json
+Prefer: resolution=merge-duplicates
+
+{
+  "id": "pay_123",
+  "seller_id": "<id do usuário dono da loja>",
+  "amount": 199.90,
+  "fee": 1.98,
+  "status": "aprovado",
+  "method": "Pix",
+  "buyer_name": "Nome do cliente",
+  "product_id": "<id do produto, opcional>",
+  "description": "Pedido #123",
+  "paid_at": "2026-11-28T14:30:00-03:00"
+}
 ```
 
-O botão "Pagamento de teste" gera pagamentos marcados como teste, que podem ser apagados pelo próprio Painel. As taxas desses testes ficam na constante `TEST_FEES`.
+- `status` aceita: `aprovado`, `pendente`, `recusado` ou `estornado`.
+- `method` aceita: `Pix`, `Cartão` ou `Boleto`.
+- Quando um pagamento vira `aprovado`, o banco tira 1 unidade do estoque do produto (uma vez só).
+
+**Assinatura ZavelloPro** (tabela `subscriptions`). Quando o gateway confirmar a assinatura:
+
+```json
+{ "user_id": "<id do usuário>", "status": "active", "current_period_end": "2026-12-28T00:00:00Z" }
+```
+
+- Use `past_due` ou `canceled` para suspender.
+- Com a assinatura ativa, a loja ganha o selo de verificação e os produtos aparecem primeiro.
+- O usuário não consegue se dar o plano sozinho: só o servidor grava nessa tabela.
+- Enquanto o pagamento não existe, quem clica em "Quero assinar" fica registrado na tabela `pro_interest`.
+
+**Plano:** nome, preço (R$ 330,00/mês) e benefícios ficam em `PRO_PLAN`, no início de `site/app.js`.
+
+## Rodar no computador
+
+Preencha `site/config.js` com a URL e a chave anon do projeto e sirva a pasta `site`:
+
+```bash
+cd site && python3 -m http.server 8000
+```
+
+Depois abra `http://localhost:8000` e adicione esse endereço em **Redirect URLs** no Supabase.
+
+## Ainda falta antes de divulgar
+
+- **Termos de uso e política de privacidade (LGPD):** o cadastro já cita os termos, mas as páginas ainda não existem.
+- **Excluir a própria conta:** hoje só dá para fazer isso pelo painel do Supabase.
+- **Moderação:** ainda não há denúncia de produtos, grupos ou mensagens.
+- **Checkout dentro do site:** a compra hoje é combinada pelo chat. Depende do gateway.
