@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zavello</title>
+<meta name="description" content="Zavello: marketplace com lojas, vídeos de produtos, comunidades e chat direto com quem vende.">
+<meta name="theme-color" content="#050505">
+<meta property="og:title" content="Zavello">
+<meta property="og:description" content="Lojas, vídeos de produtos, comunidades e chat direto com quem vende.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@400;500;600;700&family=Sora:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="#inicio" aria-label="Zavello, início">Zavello</a>
+      <nav class="deskNav" id="deskNav" aria-label="Seções"></nav>
+      <div class="top-actions" id="topActions"></div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <nav class="tabs" id="tabs" aria-label="Navegação"></nav>
+  <div id="sheetRoot"></div>
+  <div id="toastRoot" aria-live="polite"></div>
+</div>
+<noscript><p style="color:#EDEDED;padding:24px;font-family:sans-serif">O Zavello precisa de JavaScript ativado.</p></noscript>
+<script src="vendor/supabase-2.45.4.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
