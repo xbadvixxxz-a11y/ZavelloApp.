@@ -2,7 +2,7 @@
 
 Marketplace com lojas, vídeos de produtos (Para Você), comunidades e chat privado entre clientes e lojas.
 
-- **Site:** HTML, CSS e JavaScript em `site/`, sem etapa de build. Publicado pelo GitHub Pages.
+- **Site:** HTML, CSS e JavaScript em `site/`, sem framework. Hospedado na Vercel.
 - **Servidor:** [Supabase](https://supabase.com). Cuida de login, banco de dados (Postgres), fotos e vídeos (Storage) e chat em tempo real.
 - **Banco:** `supabase/schema.sql` cria todas as tabelas, as regras de segurança e o espaço para arquivos.
 
@@ -13,18 +13,24 @@ Marketplace com lojas, vídeos de produtos (Para Você), comunidades e chat priv
 2. Abra **SQL Editor → New query**, cole todo o conteúdo de `supabase/schema.sql` e clique em **Run**.
 3. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public**.
 
-### 2. Ligar o GitHub Pages
-1. No GitHub, abra o repositório e vá em **Settings → Pages**. Em **Source**, escolha **GitHub Actions**.
-2. Vá em **Settings → Secrets and variables → Actions → aba Variables** e crie duas variáveis:
+### 2. Publicar na Vercel
+1. Crie uma conta em vercel.com usando **Continue with GitHub**.
+2. Clique em **Add New… → Project** e importe o repositório `ZavelloApp.`. Se ele não aparecer, clique em **Adjust GitHub App Permissions** e libere o acesso a esse repositório.
+3. Na tela de configuração, deixe **Framework Preset** como **Other** e **Root Directory** como `./`. O build e a pasta de saída já vêm do `vercel.json`.
+4. Abra **Environment Variables** e adicione:
    - `SUPABASE_URL`: a Project URL.
    - `SUPABASE_ANON_KEY`: a chave anon public.
 
    A chave anon é pública por natureza. O que protege os dados são as regras do banco (RLS).
-3. Junte esta branch na `main`. O fluxo **Publicar site** roda sozinho e mostra o endereço do site, por exemplo `https://<usuario>.github.io/ZavelloApp./`. Também dá para rodar o fluxo manualmente em **Actions → Publicar site → Run workflow**.
+5. Clique em **Deploy**. No fim, a Vercel mostra o endereço do site, por exemplo `https://zavello-app.vercel.app`.
+
+Cada push na `main` publica uma nova versão sozinho. Se mudar as variáveis depois, vá em **Deployments → ⋯ → Redeploy** para elas valerem.
+
+Para usar um domínio próprio (ex.: `zavello.com.br`), vá em **Settings → Domains** na Vercel.
 
 ### 3. Ajustar o login no Supabase
 Em **Authentication → URL Configuration**:
-- **Site URL:** o endereço do site no GitHub Pages.
+- **Site URL:** o endereço do site na Vercel.
 - **Redirect URLs:** adicione o mesmo endereço.
 
 Assim os links de confirmação de e-mail e de "esqueci minha senha" voltam para o site.
